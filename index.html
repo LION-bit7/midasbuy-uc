@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Midasbuy UC — Reklama orqali UC yig'ish</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: radial-gradient(circle at 50% 0%, #172036 0%, #090d16 65%, #05070c 100%); color: #f8fafc; min-height: 100vh; overflow-x: hidden; }
+    .glass-card { background: rgba(18, 25, 43, 0.78); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .gold-glow { box-shadow: 0 0 32px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15); }
+    .crate-float { animation: floatCrate 3.4s ease-in-out infinite; }
+    @keyframes floatCrate { 0%, 100% { transform: translateY(0px) scale(1); } 50% { transform: translateY(-7px) scale(1.015); } }
+    .crate-shake { animation: shakeCrate 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+    @keyframes shakeCrate {
+      10%, 90% { transform: translate3d(-2px, 0, 0) rotate(-1.5deg); }
+      20%, 80% { transform: translate3d(3px, 0, 0) rotate(1.5deg); }
+      30%, 50%, 70% { transform: translate3d(-5px, -2px, 0) rotate(-2.5deg); }
+      40%, 60% { transform: translate3d(5px, 2px, 0) rotate(2.5deg); }
+    }
+    .shimmer-btn { position: relative; overflow: hidden; }
+    .shimmer-btn::after { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent); animation: shimmer 2.8s infinite; }
+    @keyframes shimmer { 100% { left: 160%; } }
+  </style>
+</head>
+<body class="pb-24 antialiased">
+  <div class="max-w-md mx-auto min-h-screen flex flex-col px-4 pt-3">
+    <header class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/25 shrink-0">
+          <i data-lucide="crown" class="w-5 h-5 text-slate-950 stroke-[2.5]"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white whitespace-nowrap">Midasbuy UC</h1>
+          <p id="user-greeting" class="text-xs text-slate-400 truncate">Salom, O'yinchi!</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center rounded-xl glass-card p-0.5 border border-white/10" role="group" aria-label="Tilni tanlash">
+          <button type="button" data-lang="uz" class="lang-btn px-1.5 py-1 rounded-lg text-[10px] font-extrabold transition bg-amber-400 text-slate-950">O'ZB</button>
+          <button type="button" data-lang="ru" class="lang-btn px-1.5 py-1 rounded-lg text-[10px] font-bold transition text-slate-300 hover:text-white">RUS</button>
+          <button type="button" data-lang="en" class="lang-btn px-1.5 py-1 rounded-lg text-[10px] font-bold transition text-slate-300 hover:text-white">ENG</button>
+        </div>
+        <button id="sound-toggle-btn" type="button" aria-label="Ovoz" class="w-9 h-9 rounded-xl glass-card flex items-center justify-center text-slate-300 hover:text-amber-400 transition">
+          <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+        </button>
+        <div class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-yellow-500/10 border border-amber-400/30 flex items-center gap-1.5">
+          <span class="w-4 h-4 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] flex items-center justify-center">U</span>
+          <span id="header-uc-balance" class="text-sm font-extrabold text-amber-300 tabular-nums">0.000</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="glass-card rounded-2xl p-3.5 mb-4">
+      <div class="flex items-center justify-between text-xs mb-2">
+        <span class="text-slate-300 font-medium flex items-center gap-1.5">
+          <i data-lucide="target" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="lbl-goal-title">60 UC yechib olish maqsadi</span>
+        </span>
+        <span id="progress-label" class="font-bold text-amber-300 tabular-nums">0.000 / 60 UC</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-800/90 rounded-full overflow-hidden border border-white/5">
+        <div id="uc-progress-bar" class="h-full bg-gradient-to-r from-amber-500 via-yellow-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+      <div class="flex items-center justify-between mt-2 text-[11px] text-slate-400">
+        <span><span id="lbl-ads-watched">Ko'rilgan reklamalar:</span> <strong id="total-ads-count" class="text-slate-200">0</strong></span>
+        <span id="progress-percent" class="text-emerald-400 font-semibold">0.0%</span>
+      </div>
+    </section>
+
+    <main id="tab-crate" class="flex-1 flex flex-col gap-4">
+      <div class="glass-card rounded-3xl p-5 flex flex-col items-center text-center relative overflow-hidden gold-glow">
+        <div class="absolute -top-24 -right-24 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="flex flex-wrap items-center justify-center gap-1.5 mb-3">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span id="lbl-crate-badge">Qirollik UC Sandig'i</span>
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            <span id="lbl-crate-24h">UC 24 soat ichida 100% tashlab beriladi!</span>
+          </span>
+        </div>
+
+        <div class="relative w-44 h-44 my-1 flex items-center justify-center">
+          <div class="absolute inset-4 rounded-full bg-amber-500/20 blur-2xl"></div>
+          <svg id="crate-image" viewBox="0 0 200 200" class="relative w-40 h-40 crate-float select-none drop-shadow-2xl">
+            <defs>
+              <linearGradient id="crateBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+              <linearGradient id="goldTrim" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="50%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+              <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="55%" stop-color="#f59e0b"/>
+                <stop offset="100%" stop-color="#b45309" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect x="24" y="64" width="152" height="100" rx="18" fill="url(#crateBody)" stroke="url(#goldTrim)" stroke-width="5"/>
+            <path d="M24 88 H176" stroke="url(#goldTrim)" stroke-width="6"/>
+            <rect x="34" y="46" width="132" height="24" rx="10" fill="#1e293b" stroke="url(#goldTrim)" stroke-width="4"/>
+            <rect x="84" y="42" width="32" height="126" rx="6" fill="url(#goldTrim)"/>
+            <circle cx="100" cy="105" r="24" fill="#090d16" stroke="url(#goldTrim)" stroke-width="4"/>
+            <circle cx="100" cy="105" r="16" fill="url(#coreGlow)"/>
+            <text x="100" y="111" text-anchor="middle" fill="#fef08a" font-size="16" font-weight="900">UC</text>
+          </svg>
+        </div>
+
+        <p id="lbl-crate-desc" class="text-xs text-slate-300 mt-1 mb-4 max-w-xs">
+          Har bir reklama evaziga 1 ta sandiq oching va hisobingizga <strong class="text-amber-300">0.008 – 0.150 UC</strong> gacha yutuq oling.
+        </p>
+
+        <button id="open-crate-btn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-500 text-slate-950 font-extrabold text-sm shadow-xl shadow-amber-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2 shimmer-btn">
+          <i data-lucide="play-circle" class="w-5 h-5 stroke-[2.5]"></i>
+          <span id="open-crate-btn-text">Reklama ko'rib ochish</span>
+        </button>
+
+        <div class="grid grid-cols-3 gap-2 w-full mt-4 pt-3.5 border-t border-white/10 text-[11px]">
+          <div class="bg-slate-900/60 rounded-xl p-2 border border-white/5">
+            <div id="lbl-tier-common" class="text-slate-400">Oddiy</div>
+            <div class="font-bold text-slate-200 mt-0.5">0.008 UC</div>
+          </div>
+          <div class="bg-slate-900/60 rounded-xl p-2 border border-purple-500/20">
+            <div id="lbl-tier-epic" class="text-purple-300">Epik</div>
+            <div class="font-bold text-purple-200 mt-0.5">0.025 UC</div>
+          </div>
+          <div class="bg-slate-900/60 rounded-xl p-2 border border-amber-500/30">
+            <div id="lbl-tier-jackpot" class="text-amber-400">Jekpot</div>
+            <div class="font-bold text-amber-300 mt-0.5">0.150 UC</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="history" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span id="lbl-recent-title">Oxirgi ochilgan sandiqlar</span>
+          </h2>
+          <span id="today-ads-badge" class="text-[11px] font-semibold text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20">Bugun: 0</span>
+        </div>
+        <div id="recent-drops-list" class="space-y-2 text-xs text-slate-400"></div>
+      </div>
+    </main>
+
+    <main id="tab-tasks" class="hidden flex-1 flex-col gap-3">
+      <div class="glass-card rounded-2xl p-4">
+        <h2 class="text-sm font-bold text-white flex items-center gap-2 mb-1">
+          <i data-lucide="flame" class="w-4 h-4 text-orange-400"></i>
+          <span id="lbl-tasks-title">Kunlik reklama marafoni</span>
+        </h2>
+        <p id="lbl-tasks-desc" class="text-xs text-slate-400 mb-3">
+          Faoliyat evaziga qo'shimcha UC bonuslar oling. Barcha mukofotlar reklama ko'rishlar soniga bog'langan.
+        </p>
+        <div id="tasks-list" class="space-y-2.5"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-1">
+          <i data-lucide="calendar-check" class="w-4 h-4 text-emerald-400"></i>
+          <span id="lbl-daily-title">Kunlik kirish bonusi</span>
+        </h3>
+        <p id="lbl-daily-desc" class="text-xs text-slate-400 mb-3">
+          Har kuni 1 ta reklama ko'rib kunlik bonusni faollashtiring.
+        </p>
+        <button id="daily-bonus-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition flex items-center justify-center gap-2">
+          <i data-lucide="gift" class="w-4 h-4"></i>
+          <span id="daily-bonus-text">Reklama ko'rib +0.025 UC olish</span>
+        </button>
+      </div>
+    </main>
+
+    <main id="tab-withdraw" class="hidden flex-1 flex-col gap-4">
+      <div class="glass-card rounded-2xl p-4">
+        <h2 class="text-sm font-bold text-white flex items-center gap-2 mb-1">
+          <i data-lucide="wallet" class="w-4 h-4 text-amber-400"></i>
+          <span id="lbl-withdraw-title">PUBG Mobile ID ga UC chiqarish</span>
+        </h2>
+        <p id="lbl-withdraw-desc" class="text-xs text-slate-400 mb-3">
+          To'plangan UC ni olish uchun paketni tanlang va PUBG Mobile Player ID raqamingizni kiriting.
+        </p>
+
+        <div class="mb-3.5 px-3 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-emerald-500/20 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div class="text-xs font-bold text-emerald-200" id="lbl-guarantee-24h">
+            UC 24 soat ichida 100% tashlab beriladi!
+          </div>
+        </div>
+
+        <div id="packages-grid" class="grid grid-cols-2 gap-2.5 mb-4"></div>
+
+        <div class="mb-3">
+          <label id="lbl-pubg-id" for="pubg-id-input" class="block text-xs font-semibold text-slate-300 mb-1.5">PUBG Mobile Player ID</label>
+          <input id="pubg-id-input" type="text" inputmode="numeric" maxlength="14" placeholder="Masalan: 5123456789" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
+        </div>
+
+        <button id="withdraw-submit-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <i data-lucide="send" class="w-4 h-4"></i>
+          <span id="withdraw-btn-text">60 UC yechib olish</span>
+        </button>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5 flex items-center gap-1.5">
+          <i data-lucide="receipt" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="lbl-withdraw-history">Yechib olish tarixi</span>
+        </h3>
+        <div id="withdraw-history-list" class="space-y-2 text-xs text-slate-400"></div>
+      </div>
+    </main>
+  </div>
+
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/90 backdrop-blur-xl border-t border-white/10">
+    <div class="max-w-md mx-auto grid grid-cols-3 h-16">
+      <button type="button" data-tab="crate" class="nav-btn flex flex-col items-center justify-center gap-1 text-amber-400 font-bold text-[11px] transition">
+        <i data-lucide="box" class="w-5 h-5"></i>
+        <span id="nav-lbl-crate">Sandiq</span>
+      </button>
+      <button type="button" data-tab="tasks" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium text-[11px] transition">
+        <i data-lucide="check-square" class="w-5 h-5"></i>
+        <span id="nav-lbl-tasks">Vazifalar</span>
+      </button>
+      <button type="button" data-tab="withdraw" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 font-medium text-[11px] transition">
+        <i data-lucide="gem" class="w-5 h-5"></i>
+        <span id="nav-lbl-withdraw">UC Olish</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="demo-ad-modal" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center border border-amber-500/30">
+      <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="tv" class="w-7 h-7 text-amber-400 animate-pulse"></i>
+      </div>
+      <h3 id="lbl-demo-ad-title" class="text-base font-extrabold text-white mb-1">Test Reklama Rejimi</h3>
+      <p class="text-xs text-slate-400 mb-4">
+        <code class="text-amber-300">ADSGRAM_BLOCK_ID</code> kiritilganda bu yerda haqiqiy AdsGram videosi ochiladi.
+      </p>
+      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-2">
+        <div id="demo-ad-bar" class="h-full bg-amber-400 transition-all duration-100" style="width: 0%"></div>
+      </div>
+      <p id="demo-ad-timer" class="text-xs font-bold text-amber-300">3 soniya kuting...</p>
+    </div>
+  </div>
+
+  <div id="reward-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-xs w-full p-6 text-center border border-amber-400/40 gold-glow">
+      <div id="reward-tier-badge" class="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 mb-3">YUTUQ!</div>
+      <div class="text-3xl font-black text-amber-300 mb-1 tabular-nums" id="reward-amount-text">+0.015 UC</div>
+      <p id="lbl-reward-added" class="text-xs text-slate-300 mb-5">Hisobingizga muvaffaqiyatli qo'shildi!</p>
+      <button id="close-reward-btn" type="button" class="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-sm hover:bg-amber-300 transition">
+        <span id="lbl-reward-ok">Ajoyib!</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed top-4 inset-x-4 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <script>
+    const CONFIG = {
+      APP_NAME: "Midasbuy UC",
+      ADSGRAM_BLOCK_ID: "YOUR_BLOCK_ID",
+      TELEGRAM_BOT_TOKEN: "",
+      ADMIN_CHAT_ID: "",
+      AD_COOLDOWN_SEC: 5,
+      MIN_WITHDRAW_UC: 60,
+      DROP_TABLE: [
+        { tier: "Oddiy", min: 0.008, weight: 65 },
+        { tier: "Noyob", min: 0.015, weight: 22 },
+        { tier: "Epik", min: 0.025, weight: 10 },
+        { tier: "Afsonaviy", min: 0.050, weight: 2.8 },
+        { tier: "Jekpot!", min: 0.150, weight: 0.2 }
+      ],
+      PACKAGES: [
+        { uc: 60, label: "60 UC", tag: "Ommabop" },
+        { uc: 120, label: "120 UC", tag: "2x Paket" },
+        { uc: 325, label: "325 UC", tag: "Royale Pass" },
+        { uc: 660, label: "660 UC", tag: "Elite Pass" }
+      ],
+      DAILY_TASKS: [
+        { id: "ad_5", title: "5 ta reklama ko'rish", target: 5, reward: 0.04 },
+        { id: "ad_15", title: "15 ta reklama ko'rish", target: 15, reward: 0.12 },
+        { id: "ad_30", title: "30 ta reklama ko'rish", target: 30, reward: 0.25 }
+      ]
+    };
+
+    const I18N = {
+      uz: {
+        greeting: (n) => `Salom, ${n}!`,
+        goalTitle: "60 UC yechib olish maqsadi",
+        adsWatched: "Ko'rilgan reklamalar:",
+        crateBadge: "Qirollik UC Sandig'i",
+        crateDesc: 'Har bir reklama evaziga 1 ta sandiq oching va hisobingizga <strong class="text-amber-300">0.008 – 0.150 UC</strong> gacha yutuq oling.',
+        openBtn: "Reklama ko'rib ochish",
+        adLoading: "Reklama yuklanmoqda...",
+        cooldown: (s) => `Kutib turing (${s}s)`,
+        tierCommon: "Oddiy", tierEpic: "Epik", tierJackpot: "Jekpot",
+        recentTitle: "Oxirgi ochilgan sandiqlar",
+        todayBadge: (n) => `Bugun: ${n}`,
+        emptyDrops: "Hali sandiq ochilmadi. Birinchi sandiqni oching!",
+        crateLabel: (tier) => `${tier} sandiq`,
+        tasksTitle: "Kunlik reklama marafoni",
+        tasksDesc: "Faoliyat evaziga qo'shimcha UC bonuslar oling. Barcha mukofotlar reklama ko'rishlar soniga bog'langan.",
+        dailyTitle: "Kunlik kirish bonusi",
+        dailyDesc:
+
+         "Har kuni 1 ta reklama ko'rib kunlik bonusni faollashtiring.",
+        dailyBtn: "Reklama ko'rib +0.025 UC olish",
+        dailyClaimed: "Bugungi bonus olingan ✓",
+        withdrawTitle: "PUBG Mobile ID ga UC chiqarish",
+        withdrawDesc: "To'plangan UC ni olish uchun paketni tanlang va PUBG Mobile Player ID raqamingizni kiriting.",
+        guarantee24h: "UC 24 soat ichida 100% tashlab beriladi!",
+        pubgIdLabel: "PUBG Mobile Player ID",
+        pubgIdPlaceholder: "Masalan: 5123456789",
+        withdrawBtn: (uc) => `${uc} UC yechib olish`,
+        withdrawHistory: "Yechib olish tarixi",
+        emptyHistory: "Hali so'rov yuborilmagan.",
+        navCrate: "Sandiq", navTasks: "Vazifalar", navWithdraw: "UC Olish",
+        demoAdTitle: "Test Reklama Rejimi",
+        rewardAdded: "Hisobingizga muvaffaqiyatli qo'shildi!",
+        rewardOk: "Ajoyib!", claimed: "Olindi ✓", claim: "Olish",
+        progressWord: "Jarayon:", rewardWord: "Mukofot:", pending: "Kutilmoqda",
+        taskTitles: { ad_5: "5 ta reklama ko'rish", ad_15: "15 ta reklama ko'rish", ad_30: "30 ta reklama ko'rish" },
+        pkgTags: { 60: "Ommabop", 120: "2x Paket", 325: "Royale Pass", 660: "Elite Pass" },
+        tierNames: { Oddiy: "Oddiy", Noyob: "Noyob", Epik: "Epik", Afsonaviy: "Afsonaviy", "Jekpot!": "Jekpot!" },
+        toastAdError: "Reklama oxirigacha ko'rilmadi. Qayta urinib ko'ring.",
+        toastDailyDone: "Bugungi bonus allaqachon olingan!",
+        toastDailySuccess: "+0.025 UC kunlik bonus qo'shildi!",
+        toastDailyErr: "Bonus olish uchun reklamani oxirigacha ko'ring.",
+        toastTaskNeed: (n) => `Yana ${n} ta reklama ko'ring.`,
+        toastTaskSuccess: (r) => `Vazifa bajarildi! +${r} UC`,
+        toastInvalidId: "To'g'ri PUBG Mobile ID kiriting (8–14 ta raqam).",
+        toastLowUc: (need) => `Yetarli UC yo'q. Yana ${need} UC kerak.`,
+        toastWithdrawOk: (uc, id) => `${uc} UC uchun so'rov qabul qilindi! (${id})`,
+        waitSec: (s) => `${s} soniya kuting...`, readyWord: "Tayyor!"
+      },
+      ru: {
+        greeting: (n) => `Привет, ${n}!`,
+        goalTitle: "Цель вывода 60 UC",
+        adsWatched: "Просмотрено реклам:",
+        crateBadge: "Королевский кейс UC",
+        crateDesc: 'Открывайте кейс за каждую рекламу и получайте от <strong class="text-amber-300">0.008 до 0.150 UC</strong> на баланс.',
+        openBtn: "Открыть за рекламу",
+        adLoading: "Загрузка рекламы...",
+        cooldown: (s) => `Подождите (${s}с)`,
+        tierCommon: "Обычный", tierEpic: "Эпик", tierJackpot: "Джекпот",
+        recentTitle: "Последние открытия",
+        todayBadge: (n) => `Сегодня: ${n}`,
+        emptyDrops: "Кейсы ещё не открывались. Откройте первый!",
+        crateLabel: (tier) => `${tier} кейс`,
+        tasksTitle: "Ежедневный марафон рекламы",
+        tasksDesc: "Получайте дополнительные бонусы UC за активность. Все награды зависят от просмотров рекламы.",
+        dailyTitle: "Ежедневный бонус",
+        dailyDesc: "Смотрите 1 рекламу каждый день для активации бонуса.",
+        dailyBtn: "Смотреть рекламу и получить +0.025 UC",
+        dailyClaimed: "Бонус на сегодня получен ✓",
+        withdrawTitle: "Вывод UC на PUBG Mobile ID",
+        withdrawDesc: "Выберите пакет и введите ваш PUBG Mobile Player ID для получения UC.",
+        guarantee24h: "100% доставка UC в течение 24 часов!",
+        pubgIdLabel: "PUBG Mobile Player ID",
+        pubgIdPlaceholder: "Например: 5123456789",
+        withdrawBtn: (uc) => `Вывести ${uc} UC`,
+        withdrawHistory: "История выводов",
+        emptyHistory: "Заявок пока нет.",
+        navCrate: "Кейс", navTasks: "Задания", navWithdraw: "Вывод UC",
+        demoAdTitle: "Тестовый режим рекламы",
+        rewardAdded: "Успешно зачислено на ваш баланс!",
+        rewardOk: "Отлично!", claimed: "Получено ✓", claim: "Забрать",
+        progressWord: "Прогресс:", rewardWord: "Награда:", pending: "В обработке",
+        taskTitles: { ad_5: "Посмотреть 5 реклам", ad_15: "Посмотреть 15 реклам", ad_30: "Посмотреть 30 реклам" },
+        pkgTags: { 60: "Популярный", 120: "2x Пакет", 325: "Royale Pass", 660: "Elite Pass" },
+        tierNames: { Oddiy: "Обычный", Noyob: "Редкий", Epik: "Эпик", Afsonaviy: "Легендарный", "Jekpot!": "Джекпот!" },
+        toastAdError: "Реклама не досмотрена до конца. Попробуйте ещё раз.",
+        toastDailyDone: "Бонус на сегодня уже получен!",
+        toastDailySuccess: "+0.025 UC ежедневный бонус начислен!",
+        toastDailyErr: "Досмотрите рекламу до конца для получения бонуса.",
+        toastTaskNeed: (n) => `Посмотрите ещё ${n} реклам.`,
+        toastTaskSuccess: (r) => `Задание выполнено! +${r} UC`,
+        toastInvalidId: "Введите корректный PUBG Mobile ID (8–14 цифр).",
+        toastLowUc: (need) => `Недостаточно UC. Нужно ещё ${need} UC.`,
+        toastWithdrawOk: (uc, id) => `Заявка на ${uc} UC принята! (${id})`,
+        waitSec: (s) => `Подождите ${s} сек...`, readyWord: "Готово!"
+      },
+      en: {
+        greeting: (n) => `Hi, ${n}!`,
+        goalTitle: "60 UC withdrawal goal",
+        adsWatched: "Ads watched:",
+        crateBadge: "Royal UC Crate",
+        crateDesc: 'Open 1 crate per ad watched and win <strong class="text-amber-300">0.008 – 0.150 UC</strong> to your balance.',
+        openBtn: "Watch Ad & Open",
+        adLoading: "Loading ad...",
+        cooldown: (s) => `Please wait (${s}s)`,
+        tierCommon: "Common", tierEpic: "Epic", tierJackpot: "Jackpot",
+        recentTitle: "Recent crate drops",
+        todayBadge: (n) => `Today: ${n}`,
+        emptyDrops: "No crates opened yet. Open your first crate!",
+        crateLabel: (tier) => `${tier} crate`,
+        tasksTitle: "Daily Ad Marathon",
+        tasksDesc: "Earn extra UC bonuses for staying active. All rewards are backed by ad views.",
+        dailyTitle: "Daily Check-in Bonus",
+        dailyDesc: "Watch 1 ad every day to claim your daily bonus.",
+        dailyBtn: "Watch Ad & Claim +0.025 UC",
+        dailyClaimed: "Daily bonus claimed ✓",
+        withdrawTitle: "Withdraw UC to PUBG Mobile ID",
+        withdrawDesc: "Select a UC package and enter your PUBG Mobile Player ID to receive UC.",
+        guarantee24h: "100% UC delivered within 24 hours!",
+        pubgIdLabel: "PUBG Mobile Player ID",
+        pubgIdPlaceholder: "Example: 5123456789",
+        withdrawBtn: (uc) => `Withdraw ${uc} UC`,
+        withdrawHistory: "Withdrawal history",
+        emptyHistory: "No requests submitted yet.",
+        navCrate: "Crate", navTasks: "Tasks", navWithdraw: "Withdraw",
+        demoAdTitle: "Test Ad Mode",
+        rewardAdded: "Successfully added to your balance!",
+        rewardOk: "Awesome!", claimed: "Claimed ✓", claim: "Claim",
+        progressWord: "Progress:", rewardWord: "Reward:", pending: "Pending",
+        taskTitles: { ad_5: "Watch 5 ads", ad_15: "Watch 15 ads", ad_30: "Watch 30 ads" },
+        pkgTags: { 60: "Popular", 120: "2x Pack", 325: "Royale Pass", 660: "Elite Pass" },
+        tierNames: { Oddiy: "Common", Noyob: "Rare", Epik: "Epic", Afsonaviy: "Legendary", "Jekpot!": "Jackpot!" },
+        toastAdError: "Ad was not completed. Please try again.",
+        toastDailyDone: "Today's bonus has already been claimed!",
+        toastDailySuccess: "+0.025 UC daily bonus added!",
+        toastDailyErr: "Watch the full ad to claim the bonus.",
+        toastTaskNeed: (n) => `Watch ${n} more ads.`,
+        toastTaskSuccess: (r) => `Task completed! +${r} UC`,
+        toastInvalidId: "Enter a valid PUBG Mobile ID (8–14 digits).",
+        toastLowUc: (need) => `Not enough UC. Need ${need} more UC.`,
+        toastWithdrawOk: (uc, id) => `Request for ${uc} UC submitted! (${id})`,
+        waitSec: (s) => `Wait ${s}s...`, readyWord: "Ready!"
+      }
+    };
+
+    const STORAGE_KEY = "midasbuy_uc_state_v1";
+    const getTodayStr = () => new Date().toISOString().slice(0, 10);
+
+    function loadState() {
+      const defaults = {
+        lang: "uz", balance: 0, totalAds: 0, todayDate: getTodayStr(), todayAds: 0,
+        claimedTasks: [], dailyBonusClaimedDate: "", recentDrops: [], withdrawHistory: [],
+        selectedPackageUc: 60, muted: false
+      };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const merged = { ...defaults, ...JSON.parse(raw) };
+        if (merged.todayDate !== getTodayStr()) {
+          merged.todayDate = getTodayStr(); merged.todayAds = 0; merged.claimedTasks = [];
+        }
+        return merged;
+      } catch (e) { return defaults; }
+    }
+
+    let state = loadState();
+    const t = () => I18N[state.lang] || I18N.uz;
+    const saveState = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} };
+
+    let cooldownRemaining = 0, cooldownInterval = null, isAdPlaying = false, adController = null, audioCtx = null;
+    let tgUser = { id: "demo", name: "O'yinchi", username: "" };
+
+    function playTone(type) {
+      if (state.muted) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === "win") {
+          osc.type = "triangle"; osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(1046.5, now + 0.18);
+          gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+          osc.start(now); osc.stop(now + 0.34);
+        } else {
+          osc.type = "sine"; osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now); osc.stop(now + 0.09);
+        }
+      } catch (e) {}
+    }
+
+    function showToast(msg, variant = "info") {
+      const c = document.getElementById("toast-container"), el = document.createElement("div");
+      const colors = { success: "bg-emerald-950/95 border-emerald-500/40 text-emerald-200", error: "bg-rose-950/95 border-rose-500/40 text-rose-200", info: "bg-slate-900/95 border-amber-500/40 text-amber-100" };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${colors[variant] || colors.info}`;
+      el.textContent = msg; c.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(-8px)"; setTimeout(() => el.remove(), 300); }, 2800);
+    }
+
+    function rollCrateReward() {
+      const total = CONFIG.DROP_TABLE.reduce((s, i) => s + i.weight, 0);
+      let r = Math.random() * total;
+      for (const item of CONFIG.DROP_TABLE) { if (r < item.weight) return item; r -= item.weight; }
+      return CONFIG.DROP_TABLE[0];
+    }
+
+    function watchRewardedAd() {
+      return new Promise((resolve, reject) => {
+        if (adController && CONFIG.ADSGRAM_BLOCK_ID !== "YOUR_BLOCK_ID") {
+          adController.show().then(() => resolve(true)).catch(reject); return;
+        }
+        const modal = document.getElementById("demo-ad-modal"), bar = document.getElementById("demo-ad-bar"), txt = document.getElementById("demo-ad-timer");
+        modal.classList.remove("hidden");
+        let elapsed = 0; const dur = 3000;
+        const iv = setInterval(() => {
+          elapsed += 100; bar.style.width = `${Math.min(100, (elapsed / dur) * 100)}%`;
+          const left = Math.max(0, Math.ceil((dur - elapsed) / 1000));
+          txt.textContent = left > 0 ? t().waitSec(left) : t().readyWord;
+          if (elapsed >= dur) { clearInterval(iv); modal.classList.add("hidden"); bar.style.width = "0%"; resolve(true); }
+        }, 100);
+      });
+    }
+
+    function startCooldown() {
+      if (cooldownInterval) clearInterval(cooldownInterval);
+      cooldownRemaining = CONFIG.AD_COOLDOWN_SEC; updateCrateButton();
+      cooldownInterval = setInterval(() => {
+        cooldownRemaining -= 1;
+        if (cooldownRemaining <= 0) { clearInterval(cooldownInterval); cooldownInterval = null; cooldownRemaining = 0; }
+        updateCrateButton();
+      }, 1000);
+    }
+
+    function updateCrateButton() {
+      const btn = document.getElementById("open-crate-btn"), text = document.getElementById("open-crate-btn-text");
+      if (isAdPlaying) { btn.disabled = true; btn.classList.add("opacity-70"); text.textContent = t().adLoading; }
+      else if (cooldownRemaining > 0) { btn.disabled = true; btn.classList.add("opacity-70"); text.textContent = t().cooldown(cooldownRemaining); }
+      else { btn.disabled = false; btn.classList.remove("opacity-70"); text.textContent = t().openBtn; }
+    }
+
+    async function handleOpenCrate() {
+      if (isAdPlaying || cooldownRemaining > 0) return;
+      isAdPlaying = true; updateCrateButton(); playTone("click");
+      try {
+        await watchRewardedAd();
+        const img = document.getElementById("crate-image");
+        img.classList.remove("crate-shake"); void img.offsetWidth; img.classList.add("crate-shake");
+        const reward = rollCrateReward();
+        state.balance = Number((state.balance + reward.min).toFixed(4));
+        state.totalAds += 1; state.todayAds += 1;
+        state.recentDrops.unshift({ tier: reward.tier, amount: reward.min, time: new Date().toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" }) });
+        state.recentDrops = state.recentDrops.slice(0, 6);
+        saveState(); renderAll(); playTone("win");
+        if (typeof confetti === "function") confetti({ particleCount: 55, spread: 60, origin: { y: 0.6 } });
+        document.getElementById("reward-tier-badge").textContent = t().tierNames[reward.tier] || reward.tier;
+        document.getElementById("reward-amount-text").textContent = `+${reward.min.toFixed(3)} UC`;
+        document.getElementById("reward-modal").classList.remove("hidden");
+        startCooldown();
+      } catch (e) { showToast(t().toastAdError, "error"); }
+      finally { isAdPlaying = false; updateCrateButton(); }
+    }
+
+    async function handleClaimDailyBonus() {
+      const today = getTodayStr();
+      if (state.dailyBonusClaimedDate === today) { showToast(t().toastDailyDone, "info"); return; }
+      if (isAdPlaying) return; isAdPlaying = true;
+      try {
+        await watchRewardedAd();
+        state.balance = Number((state.balance + 0.025).toFixed(4));
+        state.totalAds += 1; state.todayAds += 1; state.dailyBonusClaimedDate = today;
+        saveState(); renderAll(); playTone("win"); showToast(t().toastDailySuccess, "success");
+      } catch (e) { showToast(t().toastDailyErr, "error"); }
+      finally { isAdPlaying = false; }
+    }
+
+    function handleClaimTask(taskId) {
+      const task = CONFIG.DAILY_TASKS.find((x) => x.id === taskId);
+      if (!task || state.claimedTasks.includes(taskId)) return;
+      if (state.todayAds < task.target) { showToast(t().toastTaskNeed(task.target - state.todayAds), "info"); return; }
+      state.claimedTasks.push(taskId);
+      state.balance = Number((state.balance + task.reward).toFixed(4));
+      saveState(); renderAll(); playTone("win"); showToast(t().toastTaskSuccess(task.reward.toFixed(3)), "success");
+    }
+
+    async function handleWithdraw() {
+      const pubgId = document.getElementById("pubg-id-input").value.trim();
+      const pkg = CONFIG.PACKAGES.find((p) => p.uc === state.selectedPackageUc) || CONFIG.PACKAGES[0];
+      if (!/^\d{8,14}$/.test(pubgId)) { showToast(t().toastInvalidId, "error"); return; }
+      if (state.balance < pkg.uc) { showToast(t().toastLowUc((pkg.uc - state.balance).toFixed(3)), "error"); return; }
+      state.balance = Number((state.balance - pkg.uc).toFixed(4));
+      const order = { id: "ORD-" + Math.floor(100000 + Math.random() * 900000), uc: pkg.uc, pubgId, date: new Date().toLocaleDateString("uz-UZ") };
+      state.withdrawHistory.unshift(order); state.withdrawHistory = state.withdrawHistory.slice(0, 10);
+      saveState(); renderAll();
+      if (CONFIG.TELEGRAM_BOT_TOKEN && CONFIG.ADMIN_CHAT_ID) {
+        const msg = `🔔 Yangi UC so'rovi!\n📦 Paket: ${pkg.uc} UC\n🎮 PUBG ID: ${pubgId}\n👤 User: ${tgUser.name} (${tgUser.username ? "@" + tgUser.username : "ID:" + tgUser.id})\n📺 Reklamalar: ${state.totalAds}\n🆔 ${order.id}`;
+        try { await fetch(`https://api.telegram.org/bot${CONFIG.TELEGRAM_BOT_TOKEN}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: CONFIG.ADMIN_CHAT_ID, text: msg }) }); } catch (e) {}
+      }
+      playTone("win"); showToast(t().toastWithdrawOk(pkg.uc, order.id), "success");
+    }
+
+    function renderAll() {
+      const lang = t();
+      document.getElementById("header-uc-balance").textContent = state.balance.toFixed(3);
+      document.getElementById("progress-label").textContent = `${state.balance.toFixed(3)} / ${CONFIG.MIN_WITHDRAW_UC} UC`;
+      const pct = Math.min(100, (state.balance / CONFIG.MIN_WITHDRAW_UC) * 100);
+      document.getElementById("uc-progress-bar").style.width = `${pct.toFixed(1)}%`;
+      document.getElementById("progress-percent").textContent = `${pct.toFixed(1)}%`;
+      document.getElementById("total-ads-count").textContent = state.totalAds;
+      document.getElementById("sound-icon").setAttribute("data-lucide", state.muted ? "volume-x" : "volume-2");
+
+      document.getElementById("user-greeting").textContent = lang.greeting(tgUser.name);
+      document.getElementById("lbl-goal-title").textContent = lang.goalTitle;
+      document.getElementById("lbl-ads-watched").textContent = lang.adsWatched;
+      document.getElementById("lbl-crate-badge").textContent = lang.crateBadge;
+      document.getElementById("lbl-crate-desc").innerHTML = lang.crateDesc;
+      document.getElementById("lbl-tier-common").textContent = lang.tierCommon;
+      document.getElementById("lbl-tier-epic").textContent = lang.tierEpic;
+      document.getElementById("lbl-tier-jackpot").textContent = lang.tierJackpot;
+      document.getElementById("lbl-recent-title").textContent = lang.recentTitle;
+      document.getElementById("lbl-tasks-title").textContent = lang.tasksTitle;
+      document.getElementById("lbl-tasks-desc").textContent = lang.tasksDesc;
+      document.getElementById("lbl-daily-title").textContent = lang.dailyTitle;
+      document.getElementById("lbl-daily-desc").textContent = lang.dailyDesc;
+      document.getElementById("lbl-withdraw-title").textContent = lang.withdrawTitle;
+      document.getElementById("lbl-withdraw-desc").textContent = lang.withdrawDesc;
+      document.getElementById("lbl-guarantee-24h").textContent = lang.guarantee24h;
+      document.getElementById("lbl-crate-24h").textContent = lang.guarantee24h;
+      document.getElementById("lbl-pubg-id").textContent = lang.pubgIdLabel;
+      document.getElementById("pubg-id-input").placeholder = lang.pubgIdPlaceholder;
+      document.getElementById("lbl-withdraw-history").textContent = lang.withdrawHistory;
+      document.getElementById("nav-lbl-crate").textContent = lang.navCrate;
+      document.getElementById("nav-lbl-tasks").textContent = lang.navTasks;
+      document.getElementById("nav-lbl-withdraw").textContent = lang.navWithdraw;
+      document.getElementById("lbl-demo-ad-title").textContent = lang.demoAdTitle;
+      document.getElementById("lbl-reward-added").textContent = lang.rewardAdded;
+      document.getElementById("lbl-reward-ok").textContent = lang.rewardOk;
+      document.getElementById("today-ads-badge").textContent = lang.todayBadge(state.todayAds);
+
+      document.querySelectorAll(".lang-btn").forEach((b) => {
+        const a = b.dataset.lang === state.lang;
+        b.classList.toggle("bg-amber-400", a); b.classList.toggle("text-slate-950", a);
+        b.classList.toggle("font-extrabold", a); b.classList.toggle("text-slate-300", !a); b.classList.toggle("font-bold", !a);
+      });
+
+      const dropsEl = document.getElementById("recent-drops-list");
+      dropsEl.innerHTML = state.recentDrops.length === 0
+        ? `<p class="text-center py-2 text-slate-500">${lang.emptyDrops}</p>`
+        : state.recentDrops.map((d) => `<div class="flex items-center justify-between bg-slate-900/60 px-3 py-2 rounded-xl border border-white/5"><span class="font-semibold text-slate-200">${lang.crateLabel(lang.tierNames[d.tier] || d.tier)}</span><div class="flex items-center gap-3"><span class="text-slate-500">${d.time}</span><span class="font-bold text-amber-300 tabular-nums">+${d.amount.toFixed(3)} UC</span></div></div>`).join("");
+
+      document.getElementById("tasks-list").innerHTML = CONFIG.DAILY_TASKS.map((tk) => {
+        const claimed = state.claimedTasks.includes(tk.id), ready = state.todayAds >= tk.target && !claimed, p = Math.min(tk.target, state.todayAds);
+        return `<div class="bg-slate-900/70 rounded-xl p-3 border border-white/5 flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-xs font-bold text-white">${lang.taskTitles[tk.id] || tk.title}</div><div class="text-[11px] text-slate-400 mt-0.5">${lang.progressWord} ${p}/${tk.target} • ${lang.rewardWord} <span class="text-amber-300 font-semibold">+${tk.reward} UC</span></div></div><button type="button" data-task-id="${tk.id}" class="claim-task-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition ${claimed ? "bg-slate-800 text-slate-500" : ready ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-300 border border-white/10"}">${claimed ? lang.claimed : ready ? lang.claim : `${p}/${tk.target}`}</button></div>`;
+      }).join("");
+
+      const dBtn = document.getElementById("daily-bonus-btn"), dTxt = document.getElementById("daily-bonus-text");
+      if (state.dailyBonusClaimedDate === getTodayStr()) { dBtn.disabled = true; dBtn.classList.add("opacity-60"); dTxt.textContent = lang.dailyClaimed; }
+      else { dBtn.disabled = false; dBtn.classList.remove("opacity-60"); dTxt.textContent = lang.dailyBtn; }
+
+      document.getElementById("packages-grid").innerHTML = CONFIG.PACKAGES.map((p) => {
+        const a = state.selectedPackageUc === p.uc;
+        return `<button type="button" data-pkg-uc="${p.uc}" class="pkg-btn text-left p-3 rounded-xl border transition ${a ? "bg-amber-500/15 border-amber-400 text-white" : "bg-slate-900/70 border-white/10 text-slate-300"}"><div class="text-[10px] font-bold uppercase tracking-wider ${a ? "text-amber-300" : "text-slate-500"}">${lang.pkgTags[p.uc] || p.tag}</div><div class="text-base font-black mt-0.5">${p.label}</div></button>`;
+      }).join("");
+
+      document.getElementById("withdraw-btn-text").textContent = lang.withdrawBtn(state.selectedPackageUc);
+      updateCrateButton();
+
+      const hEl = document.getElementById("withdraw-history-list");
+      hEl.innerHTML = state.withdrawHistory.length === 0
+        ? `<p class="text-center py-2 text-slate-500">${lang.emptyHistory}</p>`
+        : state.withdrawHistory.map((h) => `<div class="flex items-center justify-between bg-slate-900/60 px-3 py-2 rounded-xl border border-white/5"><div><div class="font-bold text-white">${h.uc} UC • ID: ${h.pubgId}</div><div class="text-[10px] text-slate-500">${h.id} • ${h.date}</div></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30">${lang.pending}</span></div>`).join("");
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchTab(name) {
+      ["crate", "tasks", "withdraw"].forEach((n) => {
+        const el = document.getElementById(`tab-${n}`);
+        el.classList.toggle("hidden", n !== name); el.classList.toggle("flex", n === name);
+      });
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        const a = b.dataset.tab === name;
+        b.classList.toggle("text-amber-400", a); b.classList.toggle("font-bold", a);
+        b.classList.toggle("text-slate-400", !a); b.classList.toggle("font-medium", !a);
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        if (window.Telegram && window.Telegram.WebApp) {
+          const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+          if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            const u = tg.initDataUnsafe.user;
+            tgUser = { id: u.id, name: [u.first_name, u.last_name].filter(Boolean).join(" ") || "O'yinchi", username: u.username || "" };
+          }
+        }
+      } catch (e) {}
+      try { if (window.Adsgram && CONFIG.ADSGRAM_BLOCK_ID !== "YOUR_BLOCK_ID") adController = window.Adsgram.init({ blockId: CONFIG.ADSGRAM_BLOCK_ID }); } catch (e) {}
+      document.getElementById("open-crate-btn").addEventListener("click", handleOpenCrate);
+      document.getElementById("daily-bonus-btn").addEventListener("click", handleClaimDailyBonus);
+      document.getElementById("withdraw-submit-btn").addEventListener("click", handleWithdraw);
+      document.getElementById("close-reward-btn").addEventListener("click", () => document.getElementById("reward-modal").classList.add("hidden"));
+      document.getElementById("sound-toggle-btn").addEventListener("click", () => { state.muted = !state.muted; saveState(); renderAll(); });
+      document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => { state.lang = b.dataset.lang; saveState(); renderAll(); }));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+      document.getElementById("tasks-list").addEventListener("click", (e) => { const b = e.target.closest(".claim-task-btn"); if (b) handleClaimTask(b.dataset.taskId); });
+      document.getElementById("packages-grid").addEventListener("click", (e) => { const b = e.target.closest(".pkg-btn"); if (b) { state.selectedPackageUc = Number(b.dataset.pkgUc); saveState(); renderAll(); } });
+      renderAll();
+    });
+  </script>
+</body>
+</html>
+
+
+        
